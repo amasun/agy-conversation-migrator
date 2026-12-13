@@ -1,8 +1,8 @@
 {
   "name": "conversation-migrator",
   "displayName": "Conversation Migrator",
-  "version": "1.0.0",
-  "description": "Migrate any Antigravity conversation to another project by extracting its context and artifacts, creating a linked continuation in the target project, and optionally archiving the original.",
+  "version": "1.1.0",
+  "description": "Migrate any Antigravity conversation to another project via chat or an interactive sidebar & global GUI panel (MCP App): browse projects, pick a conversation, customize title/summary, and optionally archive the original.",
   "logo": "assets/logo.svg",
   "author": "amasun",
   "repository": "https://github.com/amasun/agy-conversation-migrator",

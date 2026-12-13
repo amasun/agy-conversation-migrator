@@ -23,6 +23,14 @@ Helper script:
 ~/.gemini/config/plugins/conversation-migrator/scripts/migrate_conversation.py
 ```
 
+## GUI Panel (MCP App)
+
+The plugin also provides an interactive **迁移对话** GUI panel:
+- Side pane `+` menu → **迁移对话**
+- Left global sidebar → **迁移对话**
+
+Or call the `open_migrator` MCP tool to open the panel directly for the user.
+
 ## Workflow
 
 ### 1. List projects (if the target is unknown or ambiguous)
