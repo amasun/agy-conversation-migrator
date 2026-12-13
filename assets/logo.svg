@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <!-- Chat bubble (source) -->
+  <rect x="14" y="22" width="50" height="40" rx="10" fill="#4F46E5" stroke="#312E81" stroke-width="4"/>
+  <path d="M26 62L22 76L38 62" fill="#4F46E5" stroke="#312E81" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M26 60H38" stroke="#4F46E5" stroke-width="6"/>
+  <line x1="25" y1="36" x2="53" y2="36" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="25" y1="48" x2="44" y2="48" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Folder (target project) -->
+  <path d="M62 60C62 55.5817 65.5817 52 70 52H84L91 60H106C110.418 60 114 63.5817 114 68V98C114 102.418 110.418 106 106 106H70C65.5817 106 62 102.418 62 98V60Z" fill="#0EA5E9" stroke="#0C4A6E" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Transfer arrow -->
+  <path d="M72 34C88 34 94 40 96 50" stroke="#10B981" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M87 44L96 52L103 42" stroke="#10B981" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

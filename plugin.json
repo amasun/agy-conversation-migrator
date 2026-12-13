@@ -1,0 +1,14 @@
+{
+  "name": "conversation-migrator",
+  "displayName": "Conversation Migrator",
+  "version": "1.0.0",
+  "description": "Migrate any Antigravity conversation to another project by extracting its context and artifacts, creating a linked continuation in the target project, and optionally archiving the original.",
+  "logo": "assets/logo.svg",
+  "author": "amasun",
+  "repository": "https://github.com/amasun/agy-conversation-migrator",
+  "suggestedPrompts": [
+    "把当前对话迁移到目标项目",
+    "列出所有项目和最近的对话",
+    "把上一条对话迁移到目标项目并归档原对话"
+  ]
+}
