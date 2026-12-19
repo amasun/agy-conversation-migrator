@@ -190,7 +190,12 @@ async function handleToolCall(name, args = {}) {
 
     return jsonToolResponse({ ok: false, error: `Unknown tool: ${name}` }, undefined, true);
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    let message = err instanceof Error ? err.message : String(err);
+    const detail = `${message}\n${err?.stderr ?? ''}`;
+    if (/Connection refused|Cannot reach|URLError|ConnectionRefused/i.test(detail)) {
+      message =
+        '无法连接 Antigravity 语言服务（插件进程持有过期的连接信息，通常发生在应用/语言服务重启之后）。请完全退出并重新打开 Antigravity 后再试。';
+    }
     return jsonToolResponse({ ok: false, error: message }, message, true);
   }
 }
