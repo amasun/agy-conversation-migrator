@@ -131,7 +131,6 @@ const TOOLS = [
       'com.google.antigravity/ui': {
         entrypoints: [
           { type: 'aux_pane', title: '迁移对话', hideFloatingComposer: true },
-          { type: 'global', title: '迁移对话' },
         ],
       },
     },
