@@ -44,7 +44,14 @@ async function runMigrator(args) {
   return JSON.parse(stdout);
 }
 
-async function loadState(includeArchived = false) {
+const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
+function extractId(raw) {
+  const m = String(raw || '').match(UUID_RE);
+  return m ? m[0].toLowerCase() : '';
+}
+
+async function loadState(includeArchived = false, focusRaw = '') {
   const [projects, conversations] = await Promise.all([
     runMigrator(['list-projects']),
     runMigrator([
@@ -54,10 +61,45 @@ async function loadState(includeArchived = false) {
       ...(includeArchived ? ['--include-archived'] : []),
     ]),
   ]);
+  const focusId = extractId(focusRaw);
+  let focusFound = false;
+  let currentConversationId = '';
+  let focusSource = 'recent';
+  if (focusId) {
+    if (!conversations.some((c) => c.id === focusId)) {
+      try {
+        const info = await runMigrator(['inspect', '--conversation-id', focusId, '--max-turns', '1']);
+        conversations.unshift({
+          id: info.id,
+          title: info.title,
+          projectId: info.projectId,
+          projectName: info.projectName,
+          archived: false,
+        });
+        focusFound = true;
+      } catch {
+        focusFound = false;
+      }
+    } else {
+      focusFound = true;
+    }
+    if (focusFound) {
+      currentConversationId = focusId;
+      focusSource = 'id';
+    }
+  }
+  if (!currentConversationId) {
+    // The server process may hold a stale conversation id in its env, so prefer the most
+    // recently updated non-archived conversation (list is ordered most-recent first).
+    currentConversationId = conversations.find((c) => !c.archived)?.id || conversations[0]?.id || '';
+  }
   return {
     projects,
     conversations,
-    currentConversationId: process.env.ANTIGRAVITY_CONVERSATION_ID || '',
+    currentConversationId,
+    focusSource,
+    focusRequested: Boolean(focusId),
+    focusFound,
   };
 }
 
@@ -77,6 +119,10 @@ const TOOLS = [
       type: 'object',
       properties: {
         includeArchived: { type: 'boolean', description: '是否包含已归档对话' },
+        conversationId: {
+          type: 'string',
+          description: '要预选的对话 ID（或 conversation:// 链接）。代理打开面板时应传入当前对话 ID。',
+        },
       },
       additionalProperties: false,
     },
@@ -98,6 +144,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         includeArchived: { type: 'boolean' },
+        focusId: { type: 'string' },
       },
       additionalProperties: false,
     },
@@ -142,13 +189,13 @@ const TOOLS = [
 async function handleToolCall(name, args = {}) {
   try {
     if (name === 'open_migrator') {
-      const state = await loadState(Boolean(args.includeArchived));
+      const state = await loadState(Boolean(args.includeArchived), args.conversationId);
       const text = `已加载 ${state.projects.length} 个项目与 ${state.conversations.length} 条对话，请在「迁移对话」面板中操作。`;
       return jsonToolResponse(state, text);
     }
 
     if (name === 'app_refresh_state') {
-      const state = await loadState(Boolean(args.includeArchived));
+      const state = await loadState(Boolean(args.includeArchived), args.focusId);
       return jsonToolResponse(state);
     }
 

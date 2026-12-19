@@ -20,6 +20,9 @@ interface AppStatePayload {
   projects?: ProjectItem[];
   conversations?: ConversationItem[];
   currentConversationId?: string;
+  focusSource?: string;
+  focusRequested?: boolean;
+  focusFound?: boolean;
 }
 interface ToolResultLike {
   isError?: boolean;
@@ -33,6 +36,8 @@ const state = {
   currentConversationId: '',
   selectedConvId: '',
   search: '',
+  locateInput: '',
+  focusSource: 'recent',
   confirmProjectId: '',
   busy: false,
   loading: true,
@@ -85,7 +90,11 @@ function applyPayload(p: AppStatePayload | null, keep = false): void {
   if (p.projects) state.projects = p.projects;
   if (p.conversations) state.conversations = p.conversations;
   if (typeof p.currentConversationId === 'string') state.currentConversationId = p.currentConversationId;
-  if (!(keep && state.conversations.some((c) => c.id === state.selectedConvId))) {
+  if (p.focusSource) state.focusSource = p.focusSource;
+  if (p.focusRequested && p.focusFound) {
+    state.selectedConvId = state.currentConversationId;
+    state.customTitle = '';
+  } else if (!(keep && state.conversations.some((c) => c.id === state.selectedConvId))) {
     const cur = state.conversations.find((c) => c.id === state.currentConversationId) ?? state.conversations[0];
     state.selectedConvId = cur?.id ?? '';
     state.customTitle = '';
@@ -103,14 +112,17 @@ async function call<T>(name: string, args: Record<string, unknown>): Promise<T |
   return parsed;
 }
 
-async function refresh(keep = true): Promise<void> {
+async function refresh(keep = true, focusId = ''): Promise<void> {
   state.loading = true;
   render();
   try {
     const p = await call<AppStatePayload & { error?: string }>('app_refresh_state', {
       includeArchived: state.includeArchived,
+      ...(focusId ? { focusId } : {}),
     });
-    if (!p || p.error) {
+    if (focusId && p && p.focusRequested && !p.focusFound) {
+      state.notice = { kind: 'error', title: '未找到该对话 ID', detail: focusId };
+    } else if (!p || p.error) {
       state.notice = { kind: 'error', title: '加载失败', detail: p?.error ?? '服务端未返回数据，请点「更多选项 → 刷新列表」重试' };
     } else {
       state.notice = null;
@@ -230,7 +242,17 @@ function render(): void {
     <div class="head">
       <div class="head-label">将对话迁移到</div>
       <div class="head-title">${esc(src?.title ?? (state.loading ? '加载中…' : state.conversations.length ? '请在「更多选项」选择对话' : '暂无对话（点「更多选项 → 刷新列表」）'))}</div>
-      ${src ? `<div class="head-sub">当前所在：${esc(src.projectName)}</div>` : ''}
+      ${
+        src
+          ? `<div class="head-sub">当前所在：${esc(src.projectName)} · ${
+              state.focusSource === 'id' ? '已按 ID 定位' : '默认选中最近活跃对话'
+            } · ${esc(src.id.slice(0, 8))}</div>`
+          : ''
+      }
+      <div class="inline locate">
+        <input id="locate" class="input grow" placeholder="粘贴对话 ID 或 conversation:// 链接定位" value="${esc(state.locateInput)}" />
+        <button type="button" class="btn" id="locate-go">定位</button>
+      </div>
     </div>
     ${
       n
@@ -311,6 +333,16 @@ function bind(): void {
   });
   $('parent')?.addEventListener('input', (e) => (state.parentDir = (e.target as HTMLInputElement).value));
   $('fname')?.addEventListener('input', (e) => (state.folderName = (e.target as HTMLInputElement).value));
+  const doLocate = () => {
+    const v = state.locateInput.trim();
+    if (v) void refresh(true, v);
+  };
+  $('locate')?.addEventListener('input', (e) => (state.locateInput = (e.target as HTMLInputElement).value));
+  $('locate')?.addEventListener('keydown', (e) => {
+    if ((e as KeyboardEvent).key === 'Enter') doLocate();
+  });
+  $('locate')?.addEventListener('paste', () => setTimeout(doLocate, 0));
+  $('locate-go')?.addEventListener('click', doLocate);
   $('mk')?.addEventListener('click', () => void createFolder());
   $('refresh')?.addEventListener('click', () => void refresh(true));
 }

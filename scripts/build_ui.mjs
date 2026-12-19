@@ -60,6 +60,7 @@ html,body{margin:0;height:100%;background:var(--bg-1);color:var(--fg-1);font-fam
 .head-label{font-size:11px;color:var(--fg-2)}
 .head-title{font-size:15px;font-weight:600;margin-top:2px;word-break:break-word}
 .head-sub{font-size:11px;color:var(--fg-2);margin-top:2px}
+.locate{margin-top:8px;align-items:center}
 .list{display:flex;flex-direction:column;gap:6px}
 .row{border:1px solid var(--border);border-radius:9px;background:var(--bg-2);overflow:hidden}
 .row.confirming{border-color:var(--accent)}
