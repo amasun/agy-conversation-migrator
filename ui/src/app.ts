@@ -35,7 +35,7 @@ const state = {
   search: '',
   confirmProjectId: '',
   busy: false,
-  loading: false,
+  loading: true,
   // advanced
   customTitle: '',
   summary: '',
@@ -102,7 +102,15 @@ async function refresh(keep = true): Promise<void> {
   state.loading = true;
   render();
   try {
-    applyPayload(await call<AppStatePayload>('app_refresh_state', { includeArchived: state.includeArchived }), keep);
+    const p = await call<AppStatePayload & { error?: string }>('app_refresh_state', {
+      includeArchived: state.includeArchived,
+    });
+    if (!p || p.error) {
+      state.notice = { kind: 'error', title: '加载失败', detail: p?.error ?? '服务端未返回数据，请点「更多选项 → 刷新列表」重试' };
+    } else {
+      state.notice = null;
+      applyPayload(p, keep);
+    }
   } catch (e) {
     state.notice = { kind: 'error', title: '刷新失败', detail: String(e) };
   } finally {
@@ -216,7 +224,7 @@ function render(): void {
   <div class="shell">
     <div class="head">
       <div class="head-label">将对话迁移到</div>
-      <div class="head-title">${esc(src?.title ?? (state.loading ? '加载中…' : '未找到对话'))}</div>
+      <div class="head-title">${esc(src?.title ?? (state.loading ? '加载中…' : state.conversations.length ? '请在「更多选项」选择对话' : '暂无对话（点「更多选项 → 刷新列表」）'))}</div>
       ${src ? `<div class="head-sub">当前所在：${esc(src.projectName)}</div>` : ''}
     </div>
     ${
