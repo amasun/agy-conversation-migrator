@@ -95,7 +95,12 @@ function applyPayload(p: AppStatePayload | null, keep = false): void {
 
 async function call<T>(name: string, args: Record<string, unknown>): Promise<T | null> {
   const r = (await app.callServerTool({ name, arguments: args })) as ToolResultLike;
-  return parse<T>(r);
+  const parsed = parse<T>(r);
+  if (!parsed) {
+    const raw = r?.content?.find((c) => c.type === 'text')?.text ?? JSON.stringify(r);
+    throw new Error(`${name} 返回无法解析: ${String(raw).slice(0, 300)}`);
+  }
+  return parsed;
 }
 
 async function refresh(keep = true): Promise<void> {
@@ -112,7 +117,7 @@ async function refresh(keep = true): Promise<void> {
       applyPayload(p, keep);
     }
   } catch (e) {
-    state.notice = { kind: 'error', title: '刷新失败', detail: String(e) };
+    state.notice = { kind: 'error', title: '加载失败', detail: e instanceof Error ? e.message : String(e) };
   } finally {
     state.loading = false;
     render();
