@@ -24,6 +24,8 @@ git clone https://github.com/amasun/agy-conversation-migrator.git ~/.gemini/conf
 - **右侧边栏**：点击面板右上角 `+` → **迁移对话**
 - **左侧全局导航栏**：点击 **迁移对话**
 
+**v1.2 极简流程**：打开面板 → 点目标项目 → 点「确认迁移」，默认迁移当前对话并归档原对话；其余选项均收在「更多选项」中。
+
 面板支持搜索筛选对话、显示/隐藏已归档对话、选择目标项目、修改新对话标题与交接摘要、选择模型档位、勾选是否归档原对话，并提供「新建本地目录」快捷入口（由于官方暂未开放新建项目 API，创建目录后请在 Antigravity 左侧项目栏点 `+` 添加，再点面板「刷新」即可）。
 
 如需修改 `ui/src/app.ts` 后重新构建单文件 HTML（构建依赖外置到 `~/Library/Caches/dev-builds/conversation-migrator-ui`，不污染仓库）：
